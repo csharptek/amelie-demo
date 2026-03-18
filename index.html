@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocBook - Doctor Appointment Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0F6E56;
+            --primary-light: #1D9E75;
+            --primary-dark: #085041;
+            --accent: #E85A30;
+            --accent-light: #F2A623;
+            --bg: #f8f9fa;
+            --bg-dark: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666;
+            --border: #e0e0e0;
+            --success: #0F6E56;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.12);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            margin: 20px auto;
+            border-radius: 40px;
+            border: 12px solid #000;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            background: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            height: 44px;
+            background: var(--bg-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .screen {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: none;
+            flex-direction: column;
+            background: var(--bg-dark);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .screen::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .screen::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .screen::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 2px;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            justify-content: center;
+            padding: 40px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        }
+
+        .login-content {
+            width: 100%;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .logo-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 16px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+
+        .logo-text h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .logo-text p {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255,255,255,0.9);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            background: rgba(255,255,255,0.9);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-dark);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 56px;
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .back-btn, .menu-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-primary);
+            padding: 4px;
+        }
+
+        /* Doctor List */
+        .list-content {
+            flex: 1;
+            padding: 16px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .search-bar button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            width: 44px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filters::-webkit-scrollbar {
+            height: 3px;
+        }
+
+        .filter-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: white;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .doctor-card {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 12px;
+        }
+
+        .doctor-card:active {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .doctor-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .doctor-info {
+            flex: 1;
+        }
+
+        .doctor-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .doctor-specialty {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .doctor-rating {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .star {
+            color: var(--accent-light);
+        }
+
+        /* Doctor Detail */
+        .detail-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 24px;
+            color: white;
+            display: flex;
+            gap: 16px;
+        }
+
+        .detail-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            flex-shrink: 0;
+        }
+
+        .detail-info h2 {
+            font-size: 18px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .detail-info p {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .detail-info .rating {
+            font-size: 13px;
+        }
+
+        .detail-section {
+            padding: 16px;
+            border-bottom: 8px solid var(--bg);
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .availability-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .time-slot {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .time-slot:active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .bio-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Booking Screen */
+        .booking-screen {
+            padding: 16px;
+        }
+
+        .booking-summary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 16px;
+            border-radius: 14px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .booking-form {
+            margin-bottom: 100px;
+        }
+
+        .booking-form .form-group {
+            margin-bottom: 16px;
+        }
+
+        .booking-form label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .booking-form input,
+        .booking-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .booking-form textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .booking-form input:focus,
+        .booking-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 110, 86, 0.1);
+        }
+
+        .bottom-action {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            background: white;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-full-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-full-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Success Screen */
+        .success-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .success-screen h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .success-screen p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .confirmation-details {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 24px 0;
+            width: 100%;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .confirmation-details strong {
+            color: var(--text-primary);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .screen.active {
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-icon {
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Responsive adjustments for very small screens */
+        @media (max-height: 600px) {
+            .phone-frame {
+                transform: scale(0.85);
+                margin: 10px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span>9:41</span>
+            <span style="flex: 1; text-align: center;">DocBook</span>
+            <span>📶</span>
+        </div>
+
+        <!-- Login Screen -->
+        <div class="screen active" id="loginScreen">
+            <div class="login-screen">
+                <div class="login-content">
+                    <div class="logo-section">
+                        <div class="logo-icon">🏥</div>
+                        <div class="logo-text">
+                            <h1>DocBook</h1>
+                            <p>Book appointments easily</p>
+                        </div>
+                    </div>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" placeholder="you@example.com" value="patient@docbook.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" placeholder="••••••••" value="demo1234" required>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="goToScreen('doctorListScreen')">
+                            Sign In
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctor List Screen -->
+        <div class="screen" id="doctorListScreen">
+            <div class="header">
+                <div class="header-title">Doctors</div>
+                <button class="menu-btn">⚙️</button>
+            </div>
+
+            <div class="list-content">
+                <div class="search-bar">
+                    <input type="text" placeholder="Search doctors...">
+                    <button>🔍</button>
+                </div>
+
+                <div class="filters">
+                    <button class="filter-btn active">All</button>
+                    <button class="filter-btn">Cardiology</button>
+                    <button class="filter-btn">Dentistry</button>
+                    <button class="filter-btn">Pediatrics</button>
+                </div>
+
+                <div id="doctorsList"></div>
+            </div>
+        </div>
+
+        <!-- Doctor Detail Screen -->
+        <div class="screen" id="doctorDetailScreen">
+            <div class="header">
+                <button class="back-btn" onclick="goToScreen('doctorListScreen')">←</button>
+                <div class="header-title">Doctor Details</div>
+                <div style="width: 24px;"></div>
+            </div>
+
+            <div style="flex: 1; overflow-y: auto;">
+                <div class="detail-hero">
+                    <div class="detail-avatar" id="detailAvatar">👨‍⚕️</div>
+                    <div class="detail-info">
+                        <h2 id="detailName">Dr. John Smith</h2>
+                        <p id="detailSpecialty">Cardiologist</p>
+                        <p id="detailExperience">10 years experience</p>
+                        <div class="rating">
+                            <span class="star">⭐ 4.8</span> (245 reviews)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="section-title">Bio</div>
+                    <div class="bio-text" id="detailBio">
+                        Experienced cardiologist with a passion for preventive care and patient education.
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="section-title">Available Slots</div>
+                    <div class="availability-grid" id="availabilitySlots"></div>
+                </div>
+
+                <div style="height: 80px;"></div>
+            </div>
+
+            <div class="bottom-action">
+                <button class="btn-full btn-full-primary" onclick="goToScreen('bookingScreen')">
+                    Book Appointment
+                </button>
+            </div>
+        </div>
+
+        <!-- Booking Screen -->
+        <div class="screen" id="bookingScreen">
+            <div class="header">
+                <button class="back-btn" onclick="goToScreen('doctorDetailScreen')">←</button>
+                <div class="header-title">Confirm Booking</div>
+                <div style="width: 24px;"></div>
+            </div>
+
+            <div class="booking-screen">
+                <div class="booking-summary">
+                    <div class="summary-item">
+                        <span>Doctor:</span>
+                        <strong id="bookingSummaryDoctor">Dr. John Smith</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Date:</span>
+                        <strong id="bookingSummaryDate">Tomorrow, 2:00 PM</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Duration:</span>
+                        <strong>30 minutes</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Consultation Fee:</span>
+                        <strong>₹500</strong>
+                    </div>
+                </div>
+
+                <form class="booking-form" id="bookingForm">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" placeholder="9876543210" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Symptoms / Chief Complaint</label>
+                        <textarea placeholder="Describe your symptoms..." required></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bottom-action">
+                <button class="btn-full btn-full-primary" onclick="goToScreen('successScreen')">
+                    Confirm & Pay ₹500
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Screen -->
+        <div class="screen" id="successScreen">
+            <div class="success-screen">
+                <div class="success-icon">✓</div>
+                <h2>Appointment Confirmed!</h2>
+                <p>Your appointment has been successfully booked.</p>
+                
+                <div class="confirmation-details">
+                    <div class="detail-row">
+                        <span>Confirmation ID:</span>
+                        <strong>#DOC-2024-001</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Doctor:</span>
+                        <strong id="successDoctor">Dr. John Smith</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Date & Time:</span>
+                        <strong id="successDateTime">Tomorrow, 2:00 PM</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Location:</span>
+                        <strong>Clinic A, Floor 2</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Status:</span>
+                        <strong style="color: var(--success);">Confirmed</strong>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="goToScreen('doctorListScreen')">
+                    Book Another
+                </button>
+                <button class="btn" style="width: 100%; margin-top: 10px; background: white; color: var(--primary); border: 1px solid var(--primary);" onclick="goToScreen('loginScreen')">
+                    Back to Home
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock doctor data
+        const doctors = [
+            {
+                id: 1,
+                name: 'Dr. John Smith',
+                specialty: 'Cardiology',
+                experience: '10 years',
+                rating: 4.8,
+                reviews: 245,
+                avatar: '👨‍⚕️',
+                bio: 'Experienced cardiologist with a passion for preventive care and patient education. Specializes in arrhythmia management.',
+                slots: ['10:00 AM', '11:30 AM', '2:00 PM', '3:30 PM']
+            },
+            {
+                id: 2,
+                name: 'Dr. Sarah Johnson',
+                specialty: 'Dentistry',
+                experience: '8 years',
+                rating: 4.9,
+                reviews: 320,
+                avatar: '👩‍⚕️',
+                bio: 'Renowned dentist specializing in cosmetic and restorative dentistry. Committed to pain-free treatments.',
+                slots: ['9:00 AM', '10:30 AM', '1:00 PM', '4:00 PM']
+            },
+            {
+                id: 3,
+                name: 'Dr. Michael Chen',
+                specialty: 'Cardiology',
+                experience: '12 years',
+                rating: 4.7,
+                reviews: 189,
+                avatar: '👨‍⚕️',
+                bio: 'Cardiologist with expertise in advanced cardiac imaging. Available for both consultation and procedures.',
+                slots: ['11:00 AM', '1:30 PM', '3:00 PM', '5:00 PM']
+            },
+            {
+                id: 4,
+                name: 'Dr. Emily Davis',
+                specialty: 'Pediatrics',
+                experience: '6 years',
+                rating: 4.9,
+                reviews: 412,
+                avatar: '👩‍⚕️',
+                bio: 'Compassionate pediatrician dedicated to child health and development. Makes kids feel comfortable.',
+                slots: ['10:00 AM', '12:00 PM', '2:00 PM', '4:00 PM']
+            }
+        ];
+
+        let selectedDoctor = null;
+
+        // Load doctors
+        function loadDoctors() {
+            const listContainer = document.getElementById('doctorsList');
+            listContainer.innerHTML = doctors.map(doctor => `
+                <div class="doctor-card" onclick="selectDoctor(${doctor.id})">
+                    <div class="doctor-avatar">${doctor.avatar}</div>
+                    <div class="doctor-info">
+                        <div class="doctor-name">${doctor.name}</div>
+                        <div class="doctor-specialty">${doctor.specialty}</div>
+                        <div class="doctor-rating">
+                            <span class="star">⭐ ${doctor.rating}</span> (${doctor.reviews})
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectDoctor(id) {
+            selectedDoctor = doctors.find(d => d.id === id);
+            updateDetailScreen();
+            goToScreen('doctorDetailScreen');
+        }
+
+        function updateDetailScreen() {
+            if (!selectedDoctor) return;
+            
+            document.getElementById('detailAvatar').textContent = selectedDoctor.avatar;
+            document.getElementById('detailName').textContent = selectedDoctor.name;
+            document.getElementById('detailSpecialty').textContent = selectedDoctor.specialty;
+            document.getElementById('detailExperience').textContent = `${selectedDoctor.experience} experience`;
+            document.getElementById('detailBio').textContent = selectedDoctor.bio;
+            
+            const slotsContainer = document.getElementById('availabilitySlots');
+            slotsContainer.innerHTML = selectedDoctor.slots.map(slot => `
+                <div class="time-slot" onclick="selectSlot('${slot}')">${slot}</div>
+            `).join('');
+
+            // Update booking summary
+            document.getElementById('bookingSummaryDoctor').textContent = selectedDoctor.name;
+            document.getElementById('bookingSummaryDate').textContent = 'Tomorrow, ' + selectedDoctor.slots[2];
+            document.getElementById('successDoctor').textContent = selectedDoctor.name;
+            document.getElementById('successDateTime').textContent = 'Tomorrow, ' + selectedDoctor.slots[2];
+        }
+
+        function selectSlot(slot) {
+            document.getElementById('bookingSummaryDate').textContent = 'Tomorrow, ' + slot;
+            document.getElementById('successDateTime').textContent = 'Tomorrow, ' + slot;
+        }
+
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Initialize
+        loadDoctors();
+    </script>
+</body>
+</html>

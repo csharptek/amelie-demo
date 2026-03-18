@@ -1,0 +1,26 @@
+{
+  "name": "docbook-appointment-prototype",
+  "version": "1.0.0",
+  "description": "Doctor Appointment Booking Mobile Prototype",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server",
+    "start": "npx http-server"
+  },
+  "keywords": [
+    "doctor",
+    "appointment",
+    "booking",
+    "healthcare"
+  ],
+  "author": "CSharpTek",
+  "license": "MIT",
+  "vercel": {
+    "builds": [
+      {
+        "src": "index.html",
+        "use": "@vercel/static"
+      }
+    ]
+  }
+}
